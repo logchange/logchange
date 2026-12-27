@@ -1,0 +1,21 @@
+name: Keep Maven cache warm
+
+# Separate from the builds, because GitHub disables scheduled workflows after 60 days without repository activity
+on:
+  schedule:
+    # GitHub removes caches not used for 7 days and a new pull request can only restore caches saved on main
+    - cron: '43 5 * * 1,4'
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    uses: ./.github/workflows/maven-build.yml
+    secrets: inherit
+
+  graalvm:
+    # After java, because here both have the same concurrency group and would cancel each other
+    needs: java
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/graalvm-build.yml

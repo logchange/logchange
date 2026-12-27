@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_call:
 
 # only the newest commit of a branch is built
 concurrency:
@@ -22,6 +23,21 @@ jobs:
           java-version: '25'
           distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          cache: 'maven'
+      # Not the cache of setup-graalvm, because the CLI build shares it and has a newer Maven. An older Maven checks
+      # every artifact of such a cache again in Maven Central, which limits requests (429)
+      - name: Restore Maven cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-graalvm-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-graalvm-
       - name: Build project and test on graalvm
         run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress -Pnative verify
+      # only on main, see maven-build.yml
+      - name: Save Maven cache
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ steps.cache.outputs.cache-primary-key }}

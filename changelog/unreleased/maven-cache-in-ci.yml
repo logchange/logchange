@@ -1,0 +1,11 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: "CI builds of logchange itself keep the Maven cache between version bumps, so they download less from Maven Central and fail less often with 429."
+authors:
+  - name: Peter Zmilczak
+    nick: marwin1991
+    url: https://github.com/marwin1991
+type: other # [added/changed/deprecated/removed/fixed/security/dependency_update/other]
+merge_requests:
+  - 868
