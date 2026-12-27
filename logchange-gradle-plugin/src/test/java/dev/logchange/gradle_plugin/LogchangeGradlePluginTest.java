@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,6 +30,7 @@ class LogchangeGradlePluginTest {
     @BeforeEach
     void createProject() throws IOException {
         Files.createFile(projectDir.resolve("settings.gradle"));
+        Files.writeString(projectDir.resolve("gradle.properties"), "org.gradle.jvmargs=" + getJacocoAgent());
         Files.writeString(projectDir.resolve("build.gradle"), """
                 plugins {
                     id 'dev.logchange'
@@ -104,6 +106,14 @@ class LogchangeGradlePluginTest {
                 .withArguments(arguments)
                 .build()
                 .getOutput();
+    }
+
+    // plugin runs in the Gradle daemon, so without the agent its coverage would not be measured
+    private String getJacocoAgent() {
+        return ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+                .filter(argument -> argument.startsWith("-javaagent:") && argument.contains("jacoco"))
+                .findFirst()
+                .orElse("");
     }
 
     private List<File> getPluginClasspath() {
