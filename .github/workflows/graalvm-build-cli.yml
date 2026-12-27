@@ -32,21 +32,11 @@ jobs:
           #  runs-on: ubuntu-24.04-arm
           #  platform: linuxarm64
 
-          - name: "macOS x86_64"
-            base: macos
-            runs-on: macos-15-intel
-            platform: darwinx64
-
-          - name: "macOS ARM64"
-            base: macos
-            runs-on: macos-latest
-            platform: darwinarm64
-
           - name: "Windows x86_64"
             base: windows
             runs-on: windows-2022
             platform: windowsx64
-    steps:
+    steps: &build-steps
       - uses: actions/checkout@v7
 
       # musl is only available on linux
@@ -91,3 +81,22 @@ jobs:
           path: |
             logchange-cli/target/logchange*
             !logchange-cli/target/logchange*.jar
+
+  build-macos:
+    name: Build CLI on ${{ matrix.name }}
+    # macOS runners are scarce, so Renovate updates are built on macOS only after the merge to main
+    if: ${{ !startsWith(github.head_ref, 'renovate/') }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      matrix:
+        include:
+          - name: "macOS x86_64"
+            base: macos
+            runs-on: macos-15-intel
+            platform: darwinx64
+
+          - name: "macOS ARM64"
+            base: macos
+            runs-on: macos-latest
+            platform: darwinarm64
+    steps: *build-steps
