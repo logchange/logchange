@@ -1,12 +1,10 @@
 name: CLI Build with GraalVM Native Image
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
+  # pushes to main and tags are built through docker-image-and-cli-bins.yml
   workflow_call:
 
 jobs:
