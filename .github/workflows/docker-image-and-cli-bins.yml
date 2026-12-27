@@ -12,6 +12,11 @@ on:
     branches:
       - main
 
+# only the newest commit of a branch is built, releases (tags) are never cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   build-linux:
     name: Build CLI on ${{ matrix.name }}
@@ -111,10 +116,6 @@ jobs:
     # macOS runners are scarce, so Renovate updates are built on macOS only after the merge to main
     # and release pull requests, which only change versions, do not compete for runners with the released tag
     if: ${{ !startsWith(github.head_ref, 'renovate/') && !startsWith(github.head_ref, 'release-') }}
-    # only the newest commit of a branch is built
-    concurrency:
-      group: build-macos-${{ matrix.platform }}-${{ github.ref }}
-      cancel-in-progress: true
     runs-on: ${{ matrix.runs-on }}
     strategy:
       matrix:
@@ -129,10 +130,6 @@ jobs:
     name: Build CLI on macOS ARM64
     # GitHub often has no free ARM64 runner and cancels the job, so in pull requests macOS is built only on x86_64
     if: github.event_name != 'pull_request'
-    # only the newest commit of a branch is built
-    concurrency:
-      group: build-macos-${{ matrix.platform }}-${{ github.ref }}
-      cancel-in-progress: true
     runs-on: ${{ matrix.runs-on }}
     strategy:
       matrix:

@@ -1,0 +1,11 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: "In the CI of logchange itself, a newer commit pushed to `main` or to a pull request cancels outdated runs of the previous one. Builds of releases are not cancelled."
+authors:
+  - name: Peter Zmilczak
+    nick: marwin1991
+    url: https://github.com/marwin1991
+type: other # [added/changed/deprecated/removed/fixed/security/dependency_update/other]
+merge_requests:
+  - 866
