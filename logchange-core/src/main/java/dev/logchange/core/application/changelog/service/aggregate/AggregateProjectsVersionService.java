@@ -35,7 +35,7 @@ public class AggregateProjectsVersionService implements AggregateProjectsVersion
 
         command.getAggregates().getProjects().forEach(project -> {
             try {
-                Path extractedProjectChangelogDir = tarGzQuery.get(project.getUrl(), project.getInputDir());
+                Path extractedProjectChangelogDir = tarGzQuery.get(project.getUrl(), project.getInputDir(), project.getHeaders());
                 Optional<ChangelogVersion> result = aggregatedVersionQuery.find(extractedProjectChangelogDir, project.getName());
 
                 if (result.isPresent()) {

@@ -21,7 +21,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -54,8 +56,8 @@ public class AggregateProjectsVersionIntegrationTest {
 
     private Aggregates prepareAggregates() {
         List<AggregatedProject> aggregatedProject = new ArrayList<>();
-        aggregatedProject.add(new AggregatedProject("PROJECT_A", "projectA", AggregatedProjectType.TAR_GZ, "changelog"));
-        aggregatedProject.add(new AggregatedProject("PROJECT_B", "projectB", AggregatedProjectType.TAR_GZ, "changelog"));
+        aggregatedProject.add(new AggregatedProject("PROJECT_A", "projectA", AggregatedProjectType.TAR_GZ, "changelog", Collections.emptyMap()));
+        aggregatedProject.add(new AggregatedProject("PROJECT_B", "projectB", AggregatedProjectType.TAR_GZ, "changelog", Collections.emptyMap()));
         return Aggregates.builder()
                 .projects(aggregatedProject)
                 .build();
@@ -70,7 +72,7 @@ public class AggregateProjectsVersionIntegrationTest {
         }
 
         @Override
-        public Path get(String projectUrl, String projectInputDir) throws IOException {
+        public Path get(String projectUrl, String projectInputDir, Map<String, String> headers) throws IOException {
             return this.predefinedPath.resolve(projectUrl).resolve(projectInputDir);
         }
     }

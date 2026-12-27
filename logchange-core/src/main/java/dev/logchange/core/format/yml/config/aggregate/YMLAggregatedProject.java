@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.CustomLog;
 import lombok.NoArgsConstructor;
 
+import java.util.Collections;
+import java.util.Map;
 
 @CustomLog
 @Builder
@@ -27,6 +29,9 @@ public class YMLAggregatedProject {
     @JsonProperty(value = "input_dir", index = 3)
     public String inputDir;
 
+    @JsonProperty(index = 4)
+    public Map<String, String> headers;
+
     @JsonAnySetter
     public void anySetter(String key, Object value) {
         log.warn("Unknown property: " + key + " with value " + value);
@@ -38,6 +43,7 @@ public class YMLAggregatedProject {
                 .url(url)
                 .type(type.to())
                 .inputDir(inputDir)
+                .headers(headers == null ? Collections.emptyMap() : headers)
                 .build();
     }
 }
