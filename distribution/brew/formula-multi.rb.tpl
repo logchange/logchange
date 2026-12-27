@@ -1,7 +1,6 @@
 class {{brewFormulaName}} < Formula
   desc "{{projectDescription}}"
   homepage "{{projectLinkHomepage}}"
-  version "{{projectVersion}}"
   license "{{projectLicense}}"
 
   {{brewMultiPlatform}}
