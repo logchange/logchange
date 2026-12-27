@@ -41,6 +41,12 @@
             <version>${groovy-all.version}</version>
             <type>pom</type>
             <scope>provided</scope>
+            <exclusions>
+                <exclusion> <!-- older than JUnit used in tests, surefire adds the matching version by itself -->
+                    <groupId>org.junit.platform</groupId>
+                    <artifactId>junit-platform-launcher</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -73,22 +79,13 @@
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables> <!-- distribution downloaded by gradle-api-maven-plugin -->
+                        <gradle.distribution>${settings.localRepository}/org/gradle/gradle-all/${gradle-all.version}/gradle-${gradle-all.version}-bin.zip</gradle.distribution>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <profile>
-            <id>pitest</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.pitest</groupId>
-                        <artifactId>pitest-maven</artifactId>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 
 </project>

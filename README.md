@@ -426,6 +426,12 @@ To aggregate changelogs for a specified version, use the following Maven command
 mvn logchange:aggregate -DaggregateVersion="X.X.X"
 ```
 
+or Gradle task:
+
+```shell
+./gradlew logchangeAggregate --aggregateVersion X.X.X
+```
+
 As `aggregateVersion` you can also use `unreleased`.
 
 ### Parameters

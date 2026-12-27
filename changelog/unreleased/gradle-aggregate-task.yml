@@ -1,0 +1,7 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: Gradle task `logchangeAggregate` aggregates changelogs of projects instead of making a release
+type: fixed
+authors:
+  - nick: marwin1991

@@ -2,6 +2,7 @@ package dev.logchange.gradle_plugin;
 
 import dev.logchange.gradle_plugin.add.AddChangelogEntryTask;
 import dev.logchange.gradle_plugin.add.AddExampleChangelogEntryTask;
+import dev.logchange.gradle_plugin.aggregate.AggregateProjectsTask;
 import dev.logchange.gradle_plugin.archive.ArchiveVersionTask;
 import dev.logchange.gradle_plugin.generate.GenerateChangelogTask;
 import dev.logchange.gradle_plugin.init.InitTask;
@@ -67,9 +68,8 @@ public class LogchangeGradlePlugin implements Plugin<Project> {
             task.setGroup(TASK_GROUP);
         });
 
-        project.getTasks().register(getTaskName(AGGREGATE_COMMAND), ReleaseVersionTask.class, task -> {
+        project.getTasks().register(getTaskName(AGGREGATE_COMMAND), AggregateProjectsTask.class, task -> {
             task.setExtension(extension);
-            task.setProject(project);
             task.setDescription(AGGREGATE_COMMAND_DESCRIPTION);
             task.setGroup(TASK_GROUP);
         });
