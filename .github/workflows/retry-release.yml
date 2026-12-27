@@ -1,0 +1,47 @@
+name: Retry Release Without macOS Runner
+
+on:
+  workflow_run:
+    workflows: [ "Logchange Docker Image and CLI binaries" ]
+    types: [ completed ]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    name: Rerun jobs that did not get a runner
+    runs-on: ubuntu-latest
+    # pushes other than to main are tags, this job reruns also the next attempts
+    if: >-
+      github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch != 'main'
+      && github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.run_attempt == 1
+    steps:
+      # GitHub cancels a job when it cannot find a free runner and the waiting time is not configurable
+      - name: Rerun
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          # true when every unsuccessful job was cancelled before its first step
+          ONLY_MISSING_RUNNERS: >-
+            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
+            | length > 0 and all(.conclusion == "cancelled" and .steps == [])
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if [ "$(gh api "$RUN/jobs?per_page=100" --jq "$ONLY_MISSING_RUNNERS")" != true ]; then
+              echo "::error::Release failed for a reason other than a missing runner"
+              exit 1
+            fi
+            echo "Rerun $attempt"
+            gh api --method POST "$RUN/rerun-failed-jobs"
+            sleep 1m
+            while [ "$(gh api "$RUN" --jq .status)" != completed ]; do sleep 1m; done
+            case "$(gh api "$RUN" --jq .conclusion)" in
+              success) exit 0 ;;
+              cancelled) echo "::error::Release was cancelled"; exit 1 ;;
+            esac
+          done
+          echo "::error::Release still unsuccessful after 5 reruns"
+          exit 1

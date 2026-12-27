@@ -95,7 +95,12 @@ jobs:
   build-macos:
     name: Build CLI on ${{ matrix.name }}
     # macOS runners are scarce, so Renovate updates are built on macOS only after the merge to main
-    if: ${{ !startsWith(github.head_ref, 'renovate/') }}
+    # and release pull requests, which only change versions, do not compete for runners with the released tag
+    if: ${{ !startsWith(github.head_ref, 'renovate/') && !startsWith(github.head_ref, 'release-') }}
+    # only the newest commit of a branch is built
+    concurrency:
+      group: build-macos-${{ matrix.platform }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ${{ matrix.runs-on }}
     strategy:
       matrix:
@@ -166,13 +171,20 @@ jobs:
           repository: logchange/logchange
 
   update-release:
-    name: Update Release With logchange-cli binaries
-    needs: [ build-linux, build-windows, build-macos ]
+    name: Update Release With Linux and Windows binaries
+    # does not wait for scarce macOS runners
+    needs: [ build-linux, build-windows ]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
-    steps:
+    concurrency: &release-concurrency
+      # action-gh-release does not support parallel updates of the same release
+      group: update-release-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      ARTIFACTS: logchange-{linux,windows}x64
+    steps: &release-steps
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -180,7 +192,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           # skips the build record uploaded by docker/build-push-action
-          pattern: logchange-*
+          pattern: ${{ env.ARTIFACTS }}
           path: ./bins
 
       - name: Package artifacts
@@ -198,18 +210,30 @@ jobs:
           # https://github.com/orgs/community/discussions/27028
           GITHUB_TOKEN: ${{ secrets.LOGCHANGE_PAT_TOKEN }}
 
+  update-release-macos:
+    name: Update Release With macOS binaries
+    needs: build-macos
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+    concurrency: *release-concurrency
+    env:
+      ARTIFACTS: logchange-darwin*
+    steps: *release-steps
+
   update-distributions:
     name: Update homebrew tap formula
-    needs: update-release
+    needs: [ update-release, update-release-macos ]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Download .zip assets from latest release
+      - name: Download .zip assets from release
         run: |
-          gh release download --pattern "*.zip" --dir ./bins
+          gh release download "$GITHUB_REF_NAME" --pattern "*.zip" --dir ./bins
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
