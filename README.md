@@ -62,6 +62,8 @@ GitLab. [LINK](https://about.gitlab.com/blog/2018/07/03/solving-gitlabs-changelo
 - [**Gradle Plugin**](https://github.com/logchange/logchange?tab=readme-ov-file#gradle-plugin) - dedicated to projects
   based on the [Gradle][] tool
 
+Maven and Gradle plugins require Java 17 or newer.
+
 ### Maven Plugin
 
 ### Starting
@@ -567,7 +569,7 @@ logchangeRelease - Creates new changelog release by moving files from <unrelease
 
 ## Development
 
-1. Java installed.
+1. Java 17 or newer installed.
 2. `mvn` as a command in your terminal(needed for integration tests, IniteliJ does not support maven integration tests).
 
 [Maven]: https://maven.apache.org/
