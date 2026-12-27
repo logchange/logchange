@@ -296,6 +296,8 @@ aggregates:
       url: https://github.com/logchange/hofund/archive/refs/heads/master.tar.gz
       type: tar.gz # currently only tar.gz is supported
       input_dir: changelog # the name where dirs with versions are stored for this project
+      # headers: # optional, HTTP headers sent when downloading archive, needed f.e. for private repositories
+      #   Authorization: Bearer ${GITHUB_TOKEN} # ${NAME} is replaced with value of environment variable NAME
     - name: logchange
       url: https://github.com/logchange/logchange/archive/refs/heads/main.tar.gz
       type: tar.gz
@@ -443,6 +445,55 @@ Each project should be configured with its:
 - **type** - specifies the type of archive to download; currently, only `tar.gz` format is supported.
 - **input_dir** - indicates the `changelog` directory for each project, where changelog entries for that project are
   stored.
+- **headers** (optional) - HTTP headers sent when downloading the archive, needed when the `url` requires authentication.
+  `${NAME}` in a header value is replaced with the value of the environment variable `NAME`.
+
+### Private repositories
+
+Keep tokens in environment variables and reference them in `headers`, never write them directly in
+`logchange-config.yml`.
+
+**GitHub** - use the API url (`main` at the end is the branch) and a token with read access to the repository contents:
+
+```yaml
+aggregates:
+  projects:
+    - name: backend
+      url: https://api.github.com/repos/my-org/backend/tarball/main
+      type: tar.gz
+      input_dir: changelog
+      headers:
+        Authorization: Bearer ${GITHUB_TOKEN}
+```
+
+The `GITHUB_TOKEN` created automatically by GitHub Actions has access only to the repository of the workflow, so to
+aggregate other private repositories use a personal access token or a GitHub App token.
+
+**GitLab** - use the API url (`42` is the project id) and a token with the `read_api` scope:
+
+```yaml
+aggregates:
+  projects:
+    - name: backend
+      url: https://gitlab.com/api/v4/projects/42/repository/archive.tar.gz?sha=main
+      type: tar.gz
+      input_dir: changelog
+      headers:
+        PRIVATE-TOKEN: ${GITLAB_TOKEN}
+```
+
+In GitLab CI/CD you can use `JOB-TOKEN: ${CI_JOB_TOKEN}` instead, if the aggregated project allows access with a job
+token from your project.
+
+Good to know:
+
+- the command fails when an environment variable used in `headers` is not set or is empty
+- environment variables are read only by the `aggregate` command, other commands work without them
+- headers are not sent to another host or port when the server redirects the download, and a redirect to another
+  protocol (f.e. from `http` to `https`) fails
+- `logchange-config.yml` decides which environment variables are sent and where, so do not run `aggregate` with secrets
+  on a configuration from an untrusted source (f.e. a pull request from a fork)
+- do not publish logs of `gradle --debug`, they contain values of the headers
 
 ## Logchange CLI
 

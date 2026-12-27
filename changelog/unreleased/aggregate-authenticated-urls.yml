@@ -1,0 +1,15 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: Added support for authenticated urls (f.e. private repositories) in aggregate command by sending configured HTTP headers with values taken from environment variables
+type: added
+authors:
+  - nick: marwin1991
+issues:
+  - 848
+configurations:
+  - type: logchange-config.yml
+    action: add
+    key: aggregates.projects[].headers
+    default_value: "{}"
+    description: HTTP headers sent when downloading project archive, ${NAME} in header value is replaced with value of environment variable NAME
