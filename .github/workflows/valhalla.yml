@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     container:
-      image: logchange/valhalla:1.15.0
+      image: logchange/valhalla:1.15.1
 
     permissions:
       contents: write
