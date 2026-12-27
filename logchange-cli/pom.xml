@@ -24,6 +24,11 @@
 
         <exec.mainClass>dev.logchange.cli.LogchangeCliCommand</exec.mainClass>
 
+        <!-- Everything that custom Jinja templates evaluate using reflection: Jinjava, its expression language, domain model and dates.
+        Strings and map entries are listed in reachability-metadata.json. Java methods of plain JDK collections and numbers
+        are not supported in the native image, templates should use filters (length, int) instead -->
+        <native.preserve>-H:Preserve=package=com.hubspot.jinjava.*,package=jinjava.de.odysseus.el.*,package=dev.logchange.core.domain.*,package=java.time.*</native.preserve>
+
         <jib-maven-plugin.version>3.5.4</jib-maven-plugin.version>
         <jib.docker.image>${project.artifactId}</jib.docker.image>
         <jib.docker.tag>${project.version}</jib.docker.tag>
@@ -160,6 +165,7 @@
                                 <arg>--initialize-at-build-time=org.xml.sax.helpers.LocatorImpl</arg>
                                 <arg>--initialize-at-build-time=org.xml.sax.helpers.AttributesImpl</arg>
                                 <arg>--enable-url-protocols=http,https</arg>
+                                <arg>${native.preserve}</arg>
                             </buildArgs>
                             <imageName>logchange</imageName>
                         </configuration>
@@ -201,6 +207,7 @@
                                 <arg>--initialize-at-build-time=org.xml.sax.helpers.LocatorImpl</arg>
                                 <arg>--initialize-at-build-time=org.xml.sax.helpers.AttributesImpl</arg>
                                 <arg>--enable-url-protocols=http,https</arg>
+                                <arg>${native.preserve}</arg>
                             </buildArgs>
                             <imageName>logchange</imageName>
                         </configuration>

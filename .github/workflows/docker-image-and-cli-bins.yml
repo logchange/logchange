@@ -72,6 +72,20 @@ jobs:
         name: Build CLI executable (non-static)
         run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress -Pnative package -DskipTests
 
+      # tests are skipped above, so the binary that will be released is checked here
+      - name: Check that built CLI renders custom template
+        shell: bash
+        run: |
+          logchange="$PWD/logchange-cli/target/logchange"
+          cd "$(mktemp -d)"
+          "$logchange" init
+          mkdir changelog/.templates
+          echo '{% for entry in version.entries %}{{ entry.type.key }}: {{ entry.title.value }}{% endfor %}' > changelog/.templates/notes.txt
+          printf '%s\n' 'changelog:' '  templates:' '    version_summary_templates:' '      - path: notes.txt' > changelog/logchange-config.yml
+          "$logchange" example
+          "$logchange" release --versionToRelease 1.0.0
+          grep 'added: Lorem ipsum' changelog/v1.0.0/notes.txt
+
       - name: Upload binaries
         uses: actions/upload-artifact@v7
         with:

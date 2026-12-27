@@ -1,0 +1,40 @@
+{
+  "reflection": [
+    {
+      "type": "com.google.common.collect.Lists",
+      "methods": [
+        {
+          "name": "newArrayList",
+          "parameterTypes": [
+            "java.lang.Object[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractMap$SimpleEntry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashMap$Node",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashMap$Entry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Map$Entry",
+      "allPublicMethods": true
+    }
+  ],
+  "resources": [
+    {
+      "bundle": "jinjava.de.odysseus.el.misc.LocalStrings"
+    }
+  ]
+}
