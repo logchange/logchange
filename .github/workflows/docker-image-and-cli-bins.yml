@@ -8,14 +8,113 @@ on:
       - main
     tags:
       - '*'
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  build:
-    uses: ./.github/workflows/graalvm-build-cli.yml
+  build-linux:
+    name: Build CLI on ${{ matrix.name }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      matrix:
+        include:
+          - name: "Linux x86_64"
+            base: linux
+            runs-on: ubuntu-24.04
+            platform: linuxx64
+
+          # Error: Unable to detect supported LINUX native software development toolchain.
+          # Querying with command '/opt/hostedtoolcache/musl-toolchain/1.2.5-oracle-00001/arm64/bin/x86_64-linux-musl-gcc -v' prints:
+          # [1/8] Initializing...                                                                                    (0.0s @ 0.11GB)
+          #  /opt/hostedtoolcache/musl-toolchain/1.2.5-oracle-00001/arm64/bin/x86_64-linux-musl-gcc: 1: Syntax error: ")" unexpected
+          # Error: To prevent native-toolchain checking provide command-line option -H:-CheckToolchain
+          # https://github.com/logchange/logchange/actions/runs/19491520332/job/55784477671
+          #- name: "Linux ARM64"
+          #  base: linux
+          #  runs-on: ubuntu-24.04-arm
+          #  platform: linuxarm64
+    steps: &build-steps
+      - uses: actions/checkout@v7
+
+      # musl is only available on linux
+      - if: ${{ matrix.base == 'linux' }}
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: 'maven'
+          native-image-musl: 'true'
+      - if: ${{ matrix.base != 'linux' }}
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: 'maven'
+
+      - name: Check environment
+        run: |
+          echo "GRAALVM_HOME: $GRAALVM_HOME"
+          echo "JAVA_HOME: $JAVA_HOME"
+          java --version
+          native-image --version
+          uname -s
+          uname -m
+
+      # musl is only available on linux
+      - if: ${{ matrix.base == 'linux' }}
+        name: Build CLI executable (static)
+        run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress -Pnative-static package -DskipTests
+
+      - if: ${{ matrix.base != 'linux' }}
+        name: Build CLI executable (non-static)
+        run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress -Pnative package -DskipTests
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: logchange-${{ matrix.platform }}
+          path: |
+            logchange-cli/target/logchange*
+            !logchange-cli/target/logchange*.jar
+
+  build-windows:
+    name: Build CLI on ${{ matrix.name }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      matrix:
+        include:
+          - name: "Windows x86_64"
+            base: windows
+            runs-on: windows-2022
+            platform: windowsx64
+    steps: *build-steps
+
+  build-macos:
+    name: Build CLI on ${{ matrix.name }}
+    # macOS runners are scarce, so Renovate updates are built on macOS only after the merge to main
+    if: ${{ !startsWith(github.head_ref, 'renovate/') }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      matrix:
+        include:
+          - name: "macOS x86_64"
+            base: macos
+            runs-on: macos-15-intel
+            platform: darwinx64
+
+          - name: "macOS ARM64"
+            base: macos
+            runs-on: macos-latest
+            platform: darwinarm64
+    steps: *build-steps
 
   publish-docker:
     name: Publish Docker image to Docker Hub
-    needs: build
+    # the image contains only the Linux binary, so it must not wait for scarce macOS runners
+    needs: build-linux
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
     steps:
@@ -68,7 +167,7 @@ jobs:
 
   update-release:
     name: Update Release With logchange-cli binaries
-    needs: build
+    needs: [ build-linux, build-windows, build-macos ]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     permissions:
@@ -80,6 +179,8 @@ jobs:
       - name: Download logchange binaries artifact
         uses: actions/download-artifact@v8
         with:
+          # skips the build record uploaded by docker/build-push-action
+          pattern: logchange-*
           path: ./bins
 
       - name: Package artifacts
