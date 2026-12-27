@@ -1,8 +1,6 @@
 name: Check reflect-config changes
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
 
