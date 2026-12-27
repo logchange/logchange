@@ -1,0 +1,7 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: Aggregate command rejects archives with entries that would be extracted outside of the temporary directory
+type: security
+authors:
+  - nick: marwin1991

@@ -358,6 +358,58 @@ class TarGzExtractorTest {
         assertTrue(path.resolve("logchange-config.yml").toFile().isFile());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "logchange-main/changelog/../../../escaped.yml",
+            "logchange-main/changelog/../../../extracted-sibling/escaped.yml",
+            "logchange-main/changelog/..\\..\\..\\escaped.yml"
+    })
+    void shouldRejectEntryOutsideOfExtractionDirectory(String entryName, @TempDir Path tempDir) throws IOException {
+        // given:
+        Path extractionDir = Files.createDirectory(tempDir.resolve("extracted"));
+        Path archive = Files.write(tempDir.resolve("main.tar.gz"), createTarGz("logchange-main/", entryName));
+
+        // when-then:
+        assertThatThrownBy(() -> new TarGzExtractor(extractionDir).get(archive.toUri().toString(), "changelog", Collections.emptyMap()))
+                .isInstanceOf(IOException.class)
+                .hasMessage("Path in archive must not contain \"..\": " + entryName);
+        assertThat(extractionDir.resolve(entryName).normalize()).doesNotExist();
+    }
+
+    @Test
+    void shouldRejectBaseDirectoryOutsideOfExtractionDirectory(@TempDir Path tempDir) throws IOException {
+        // given:
+        Path extractionDir = Files.createDirectory(tempDir.resolve("extracted"));
+        Path archive = Files.write(tempDir.resolve("main.tar.gz"), createTarGz("../outside/"));
+
+        // when-then:
+        assertThatThrownBy(() -> new TarGzExtractor(extractionDir).get(archive.toUri().toString(), "changelog", Collections.emptyMap()))
+                .isInstanceOf(IOException.class)
+                .hasMessage("Path in archive must not contain \"..\": ../outside/changelog");
+    }
+
+    @Test
+    void shouldFailWithIOExceptionWhenEntryNameIsNotValidPath(@TempDir Path tempDir) throws IOException {
+        // given:
+        String nameStoredInPaxHeader = "logchange-main/changelog/" + String.join("", Collections.nCopies(100, "a")) + "\0.yml";
+        Path archive = Files.write(tempDir.resolve("main.tar.gz"), createTarGz("logchange-main/", nameStoredInPaxHeader));
+
+        // when-then:
+        assertThatThrownBy(() -> new TarGzExtractor(tempDir).get(archive.toUri().toString(), "changelog", Collections.emptyMap()))
+                .isInstanceOf(IOException.class);
+    }
+
+    @Test
+    void shouldFailWhenInputDirIsNotSet(@TempDir Path tempDir) throws IOException {
+        // given:
+        String url = Files.write(tempDir.resolve("main.tar.gz"), createSampleTarGz()).toUri().toString();
+
+        // when-then:
+        assertThatThrownBy(() -> new TarGzExtractor(tempDir).get(url, null, Collections.emptyMap()))
+                .isInstanceOf(IOException.class)
+                .hasMessage("input_dir is not set for project with url: " + url);
+    }
+
     private TarGzQuery extractor(Path extractionPath, String variable, String value) {
         return new TarGzExtractor(extractionPath, Collections.singletonMap(variable, value)::get);
     }
@@ -378,6 +430,18 @@ class TarGzExtractorTest {
         target.enqueue(new MockResponse()
                 .addHeader("Content-Type", "application/gzip")
                 .setBody(new Buffer().write(createSampleTarGz())));
+    }
+
+    private byte[] createTarGz(String baseDirectory, String... files) throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (TarArchiveOutputStream taos = new TarArchiveOutputStream(new GZIPOutputStream(baos))) {
+            taos.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX);
+            writeDirectoryEntry(taos, baseDirectory);
+            for (String file : files) {
+                writeFileEntry(taos, file, "title: test".getBytes(StandardCharsets.UTF_8));
+            }
+        }
+        return baos.toByteArray();
     }
 
     private byte[] createSampleTarGz() throws IOException {

@@ -13,6 +13,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
@@ -36,6 +37,9 @@ public class TarGzExtractor implements TarGzQuery {
 
     @Override
     public Path get(String projectUrl, String projectInputDir, Map<String, String> headers) throws IOException {
+        if (projectInputDir == null) {
+            throw new IOException("input_dir is not set for project with url: " + projectUrl);
+        }
         log.info("Starting download from URL: " + projectUrl);
         File tarGzFile = downloadFile(projectUrl, resolveHeaders(headers));
         log.info("Download completed. Extracting to: " + extractionPath.toString());
@@ -157,8 +161,9 @@ public class TarGzExtractor implements TarGzQuery {
              TarArchiveInputStream tis = new TarArchiveInputStream(gis)) {
 
             String baseDir = extractBaseDirectory(tis);
+            Path changelogDir = resolveInExtractionPath(baseDir + projectChangelogDir).toPath();
             extractEntries(tis, baseDir + projectChangelogDir);
-            return this.extractionPath.resolve(baseDir).resolve(projectChangelogDir);
+            return changelogDir;
         } finally {
             log.info("Deleting downloaded archive file");
             boolean deleted = tarGzFile.delete();
@@ -188,7 +193,7 @@ public class TarGzExtractor implements TarGzQuery {
             String entryName = entry.getName();
 
             if (entryName.startsWith(changelogDirPath)) {
-                File outputFile = new File(extractionPath.toFile(), entryName);
+                File outputFile = resolveInExtractionPath(entryName);
 
                 if (entry.isDirectory()) {
                     createDirectoryIfNotExists(outputFile);
@@ -199,6 +204,14 @@ public class TarGzExtractor implements TarGzQuery {
             }
         }
         log.info("Extraction completed successfully.");
+    }
+
+    // Returns File instead of Path, because Path rejects entry names that cannot be encoded in the current locale
+    private File resolveInExtractionPath(String entryName) throws IOException {
+        if (Arrays.asList(entryName.split("[/\\\\]")).contains("..")) {
+            throw new IOException("Path in archive must not contain \"..\": " + entryName);
+        }
+        return new File(extractionPath.toFile(), entryName);
     }
 
     private void createDirectoryIfNotExists(File dir) {
