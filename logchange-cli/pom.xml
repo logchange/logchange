@@ -17,11 +17,6 @@
     <properties>
         <packaging>jar</packaging>
 
-        <jdk.version>21</jdk.version>
-        <!-- If you are building with JDK 9 or higher, you can uncomment the lines below to set the release version -->
-        <release.version>21</release.version>
-        <maven.compiler.release>21</maven.compiler.release>
-
         <native-maven-plugin.version>1.1.21</native-maven-plugin.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
 
@@ -133,15 +128,6 @@
 
 
     <profiles>
-        <profile>
-            <id>jdk-9-or-later</id>
-            <activation>
-                <jdk>[9,)</jdk>
-            </activation>
-            <properties>
-                <maven.compiler.release>${release.version}</maven.compiler.release>
-            </properties>
-        </profile>
         <profile>
             <id>native</id>
             <build>

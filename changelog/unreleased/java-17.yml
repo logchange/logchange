@@ -1,0 +1,13 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: Raised minimum required Java version from 8 to 17
+type: changed
+authors:
+  - nick: marwin1991
+merge_requests:
+  - 853
+important_notes:
+  - Gradle plugin and libraries published on Maven Central now require Java 17 or newer
+  - Maven plugin has already required Java 17 since 1.19.4, nothing changes for its users
+  - CLI binaries (Homebrew, GitHub Releases) and Docker image do not need Java
