@@ -123,9 +123,21 @@ jobs:
             base: macos
             runs-on: macos-15-intel
             platform: darwinx64
+    steps: *build-steps
 
-          - name: "macOS ARM64"
-            base: macos
+  build-macos-arm64:
+    name: Build CLI on macOS ARM64
+    # GitHub often has no free ARM64 runner and cancels the job, so in pull requests macOS is built only on x86_64
+    if: github.event_name != 'pull_request'
+    # only the newest commit of a branch is built
+    concurrency:
+      group: build-macos-${{ matrix.platform }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      matrix:
+        include:
+          - base: macos
             runs-on: macos-latest
             platform: darwinarm64
     steps: *build-steps
@@ -226,7 +238,7 @@ jobs:
 
   update-release-macos:
     name: Update Release With macOS binaries
-    needs: build-macos
+    needs: [ build-macos, build-macos-arm64 ]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     permissions:
