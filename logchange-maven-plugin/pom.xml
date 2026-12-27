@@ -23,7 +23,7 @@
         <maven-plugin-api.version>3.10.0</maven-plugin-api.version>
         <maven-plugin-annotations.version>3.16.0</maven-plugin-annotations.version>
         <maven-plugin-plugin.version>3.16.0</maven-plugin-plugin.version>
-        <plexus-interactivity-api.version>1.6.0</plexus-interactivity-api.version>
+        <plexus-interactivity-api.version>1.6.1</plexus-interactivity-api.version>
 
         <!-- TESTS -->
         <maven-verifier.version>1.7.2</maven-verifier.version>
