@@ -152,7 +152,10 @@
                         <maven.home>${maven.home}</maven.home>
                     </systemPropertyVariables>
                     <environmentVariables>
-                        <MAVEN_OPTS>${jacoco.maven.opts}</MAVEN_OPTS>
+                        <!-- Every test class starts with an empty local repository. The tail lets it read what is already
+                        in ~/.m2 instead of downloading it again. ~ is expanded by Maven 3.9.10 or newer, older ones download
+                        as before. Not a full path, because MAVEN_OPTS is split on spaces -->
+                        <MAVEN_OPTS>-Dmaven.repo.local.tail=~/.m2/repository ${jacoco.maven.opts}</MAVEN_OPTS>
                     </environmentVariables>
                 </configuration>
                 <executions>
