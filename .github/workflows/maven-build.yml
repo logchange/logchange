@@ -8,6 +8,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_call:
 
 # only the newest commit of a branch is built
 concurrency:
@@ -24,7 +25,15 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      # Not the cache of setup-java, because the job which ends first saves it for all jobs and it is restored only
+      # when no pom.xml changed. The rest is downloaded from Maven Central, which limits requests (429)
+      - name: Restore Maven cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          # saved by build-javadoc, which needs everything that is needed here
+          key: maven-javadoc-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-javadoc-
 
       - name: Build with Maven
         run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress package -DskipTests
@@ -38,10 +47,25 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-test-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-test-
 
       - name: Test and Integration Test with Maven
         run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress verify -P jacoco
+
+      # A cache saved in a pull request is not available to others and pushes caches of main out of the 10 GB limit
+      - &save-cache
+        name: Save Maven cache
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
@@ -57,7 +81,15 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Restore Maven cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-javadoc-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-javadoc-
 
       - name: Build JavaDoc with Maven to verify if its correct
         run: mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress -DskipTests install && mvn --batch-mode --errors --fail-at-end --show-version --no-transfer-progress javadoc:javadoc
+
+      - *save-cache
