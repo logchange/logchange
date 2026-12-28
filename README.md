@@ -205,6 +205,16 @@ configurations: # information about changes in available application configurati
 |  `configurations.description`  | Description of configuration property                                                                                                               |
 |   `configurations.more_info`   | Here you can add anything even links (keep markdown format)                                                                                         |
 
+### Claude Code plugin
+
+If you use [Claude Code](https://code.claude.com), the [plugin](claude-plugin/README.md) teaches it to add entries and to
+resolve conflicts in `CHANGELOG.md`:
+
+```
+/plugin marketplace add logchange/logchange
+/plugin install logchange@logchange
+```
+
 ### Example usage
 
 - [this project](https://github.com/logchange/logchange/blob/main/CHANGELOG.md)
