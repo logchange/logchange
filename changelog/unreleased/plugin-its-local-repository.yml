@@ -1,0 +1,11 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵
+# Visit https://github.com/logchange/logchange and leave a star 🌟
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: "Integration tests of the Maven plugin read artifacts from the local Maven repository instead of downloading them from Maven Central for every test class."
+authors:
+  - name: Peter Zmilczak
+    nick: marwin1991
+    url: https://github.com/marwin1991
+type: other # [added/changed/deprecated/removed/fixed/security/dependency_update/other]
+merge_requests:
+  - 871
