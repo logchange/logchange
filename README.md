@@ -17,6 +17,16 @@
         <img src="https://codecov.io/gh/logchange/logchange/graph/badge.svg?token=SP3V6ZQ039" alt="codecov"/></a>
 </p>
 
+**logchange generates `CHANGELOG.md` and release notes from small YAML files, one per change, so pull requests stop
+conflicting in the changelog.** It works with a project in any language: a single binary (CLI) for Linux, macOS and
+Windows, a Docker image, and plugins for Maven and Gradle.
+
+[Apache Solr](https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc) and
+[Kroxylicious](https://github.com/kroxylicious/kroxylicious/blob/main/DEV_GUIDE.md) keep their changelogs with it.
+
+[Getting started](https://logchange.dev/tools/logchange/getting-started/) |
+[Documentation](https://logchange.dev/tools/logchange/)
+
 🌳 `CHANGELOG.md` is one of the most important files in a repository. It allows others to find out about
 the most important changes in the project in short time.
 To achieve this, `CHANGELOG.md` should be created be in accordance with the rules, however there is no one
